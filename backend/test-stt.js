@@ -2,7 +2,6 @@ import dotenv from "dotenv";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-import { SarvamAIClient, SarvamAIError } from "sarvamai";
 
 dotenv.config({ path: path.join(path.dirname(fileURLToPath(import.meta.url)), ".env") });
 
@@ -25,25 +24,30 @@ if (!fs.existsSync(audioPath)) {
   process.exit(1);
 }
 
-const client = new SarvamAIClient({ apiSubscriptionKey: apiKey });
-
 try {
-  // POST https://api.sarvam.ai/speech-to-text (model: saaras:v4, REST max 30s)
-  const response = await client.speechToText.transcribe({
-    file: fs.createReadStream(audioPath),
-    model: "saaras:v4",
-    mode: "transcribe",
-    language_code: "unknown",
+  const form = new FormData();
+  form.append(
+    "file",
+    new Blob([fs.readFileSync(audioPath)]),
+    path.basename(audioPath),
+  );
+  form.append("model", "saaras:v4");
+  form.append("mode", "transcribe");
+  form.append("language_code", "unknown");
+
+  const response = await fetch("https://api.sarvam.ai/speech-to-text", {
+    method: "POST",
+    headers: { "api-subscription-key": apiKey },
+    body: form,
   });
+  const responseText = await response.text();
+  if (!response.ok) {
+    throw new Error(`Sarvam API error (${response.status}): ${responseText}`);
+  }
 
   console.log("Speech-to-Text result:");
-  console.log(JSON.stringify(response, null, 2));
+  console.log(JSON.stringify(JSON.parse(responseText), null, 2));
 } catch (err) {
-  if (err instanceof SarvamAIError) {
-    console.error(`Sarvam API error (${err.statusCode}):`, err.message);
-    if (err.body) console.error(err.body);
-  } else {
-    console.error(err);
-  }
+  console.error(err);
   process.exit(1);
 }

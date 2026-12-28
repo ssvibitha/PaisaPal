@@ -1,6 +1,8 @@
 import express from 'express'
 import cors from 'cors'
 import dotenv from 'dotenv'
+import adminRouter from './routes/admin.js'
+import aiRouter from './routes/ai.js'
 
 dotenv.config()
 
@@ -12,6 +14,9 @@ app.use(express.json())
 app.get('/', (req, res) => {
     res.send('PaisaPal API is running!')
 })
+
+app.use('/api/ai', aiRouter)
+app.use('/api/admin', adminRouter)
 
 const PORT = process.env.PORT || 5000
 
