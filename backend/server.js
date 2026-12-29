@@ -8,7 +8,30 @@ dotenv.config()
 
 const app = express()
 
-app.use(cors())
+const deployedFrontendOrigin = 'https://paisapal-two.vercel.app'
+const configuredFrontendOrigin = process.env.FRONTEND_URL
+const allowedOrigins = new Set(
+    [
+        deployedFrontendOrigin,
+        configuredFrontendOrigin,
+        'http://localhost:5173',
+        'http://127.0.0.1:5173',
+    ].filter(Boolean),
+)
+
+app.use(
+    cors({
+        origin(origin, callback) {
+            if (!origin || allowedOrigins.has(origin)) {
+                callback(null, true)
+                return
+            }
+            callback(new Error(`CORS origin denied: ${origin}`))
+        },
+        methods: ['GET', 'POST', 'OPTIONS'],
+        allowedHeaders: ['Content-Type', 'Authorization'],
+    }),
+)
 app.use(express.json())
 
 app.get('/', (req, res) => {

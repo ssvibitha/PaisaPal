@@ -243,6 +243,24 @@ Create `frontend/.env` only if the backend is not running on `http://localhost:5
 VITE_API_URL=http://localhost:5000
 ```
 
+For a Vite deployment, set `VITE_API_URL` in the deployment environment to the deployed
+backend origin. The repository also includes:
+
+- `frontend/.env.local`: local development backend (`http://localhost:5000`)
+- `frontend/.env.production`: production backend (`https://paisapal-two.vercel.app`)
+- `frontend/.env.example`: template for custom environments
+
+Do not include a trailing slash in `VITE_API_URL`.
+
+To keep one deployed frontend and backend origin separate, configure the backend with:
+
+```dotenv
+FRONTEND_URL=https://paisapal-two.vercel.app
+```
+
+The backend always permits `https://paisapal-two.vercel.app`, `http://localhost:5173`,
+and `http://127.0.0.1:5173`, in addition to `FRONTEND_URL`.
+
 ### 4. Start both servers
 
 Terminal 1:
@@ -273,7 +291,7 @@ http://localhost:5000/
 | --- | --- | --- | --- | --- |
 | `backend/.env` | `SARVAM_API_KEY` | Yes for AI features | None | Authorises outbound Sarvam API requests |
 | `backend/.env` | `PORT` | No | `5000` | Express API port |
-| `frontend/.env` | `VITE_API_URL` | No | `http://localhost:5000` | Frontend API base URL |
+| `frontend/.env` | `VITE_API_URL` | Local: yes; production: yes | Same-origin | Frontend API base URL |
 
 Do not commit real API keys or `.env` files.
 
